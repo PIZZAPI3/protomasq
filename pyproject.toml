@@ -1,0 +1,46 @@
+[build-system]
+requires = ["hatchling"]
+build-backend = "hatchling.build"
+
+[project]
+name = "emberfl"
+version = "0.1.0"
+description = "Federated Windows-malware detection on EMBER with Flower + FedProx"
+license = "Apache-2.0"
+requires-python = ">=3.10"
+dependencies = [
+    "flwr[simulation]>=1.26.0",
+    "torch>=2.2",
+    "numpy>=1.26",
+    "scikit-learn>=1.4",
+]
+
+[project.optional-dependencies]
+dev = ["pytest"]
+
+[tool.hatch.build.targets.wheel]
+packages = ["emberfl"]
+
+[tool.flwr.app]
+publisher = "your-name"
+
+[tool.flwr.app.components]
+serverapp = "emberfl.server_app:app"
+clientapp = "emberfl.client_app:app"
+
+# Run config: override with  flwr run . --run-config "proximal-mu=0.1 num-server-rounds=10"
+[tool.flwr.app.config]
+num-server-rounds = 20
+fraction-train = 1.0
+fraction-evaluate = 1.0
+min-nodes = 2
+local-epochs = 1
+lr = 0.001
+batch-size = 512
+proximal-mu = 0.01          # 0.0 == plain FedAvg
+val-fraction = 0.1          # per-client local validation split
+partitions-dir = "data/partitions"
+test-dir = "data/test"      # global held-out test set (server-side eval)
+max-train-samples = 0       # 0 = use everything; set e.g. 20000 for quick dev runs
+max-test-samples = 0
+output-dir = "outputs"

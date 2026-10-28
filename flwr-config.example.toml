@@ -1,0 +1,17 @@
+# SuperLink connections for the `flwr` CLI.
+# Append these tables to your Flower config file (create it if missing):
+#   Windows : %USERPROFILE%\.flwr\config.toml     Linux/macOS : ~/.flwr/config.toml
+# (override the folder with the FLWR_HOME environment variable)
+# List what is configured with:  flwr config ls
+#
+# Then:  flwr run . local-simulation --stream
+#        flwr run . local-deployment --stream
+
+[superlink.local-simulation]
+address = ":local:"
+options.num-supernodes = 3
+
+# The SuperLink container from docker-compose.yml (Exec API published on 9093)
+[superlink.local-deployment]
+address = "127.0.0.1:9093"
+insecure = true

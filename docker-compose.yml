@@ -1,0 +1,78 @@
+# All services are Windows containers (Docker Desktop in "Windows containers" mode).
+# Linux and Windows containers cannot run on the same engine at once; if you prefer, run the
+# SuperLink natively on the host instead and only keep the supernode-* services here.
+#
+# Build once:   docker compose build
+# Start:        docker compose up -d
+# Run the app:  flwr run . local-deployment --stream   (connection defined in flwr-config.example.toml)
+#
+# Check flags against your Flower version with:  flower-supernode --help / flower-superlink --help
+
+x-image: &image
+  image: emberfl-win:latest
+  build:
+    context: ./docker
+    dockerfile: Dockerfile.windows
+
+x-supernode: &supernode
+  <<: *image
+  depends_on: [superlink]
+  networks: [fl-net]
+
+services:
+  superlink:
+    <<: *image
+    command: ["flower-superlink", "--insecure", "--isolation", "process"]
+    ports:
+      - "9093:9093"   # Exec API  (what `flwr run` talks to)
+    environment:
+      EMBERFL_TEST_DIR: C:\data\test
+      EMBERFL_OUTPUT_DIR: C:\outputs
+    volumes:
+      - type: bind
+        source: ./data/test
+        target: C:\data\test
+        read_only: true
+      - type: bind
+        source: ./outputs
+        target: C:\outputs
+    networks: [fl-net]
+
+  supernode-0:
+    <<: *supernode
+    command: ["flower-supernode", "--insecure", "--superlink", "superlink:9092",
+              "--isolation", "process", "--node-config", "partition-id=0 num-partitions=3"]
+    environment:
+      EMBERFL_PARTITION_DIR: C:\data\partition
+    volumes:
+      - type: bind
+        source: ./data/partitions/client_0
+        target: C:\data\partition
+        read_only: true
+
+  supernode-1:
+    <<: *supernode
+    command: ["flower-supernode", "--insecure", "--superlink", "superlink:9092",
+              "--isolation", "process", "--node-config", "partition-id=1 num-partitions=3"]
+    environment:
+      EMBERFL_PARTITION_DIR: C:\data\partition
+    volumes:
+      - type: bind
+        source: ./data/partitions/client_1
+        target: C:\data\partition
+        read_only: true
+
+  supernode-2:
+    <<: *supernode
+    command: ["flower-supernode", "--insecure", "--superlink", "superlink:9092",
+              "--isolation", "process", "--node-config", "partition-id=2 num-partitions=3"]
+    environment:
+      EMBERFL_PARTITION_DIR: C:\data\partition
+    volumes:
+      - type: bind
+        source: ./data/partitions/client_2
+        target: C:\data\partition
+        read_only: true
+
+networks:
+  fl-net: {}

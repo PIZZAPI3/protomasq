@@ -1,0 +1,12 @@
+# Windows-container image used for BOTH the SuperLink and the SuperNodes.
+# It only contains dependencies: the Flower app code is shipped at runtime by `flwr run`.
+#
+# The tag must be compatible with your host build (ltsc2022 = Windows 11 / Server 2022).
+# Docker Desktop must be switched to "Windows containers".
+FROM python:3.11-windowsservercore-ltsc2022
+
+WORKDIR C:\\app
+
+# CPU-only PyTorch; swap the index/wheel if you need something else.
+RUN pip install --no-cache-dir torch --index-url https://download.pytorch.org/whl/cpu && \
+    pip install --no-cache-dir flwr numpy scikit-learn
